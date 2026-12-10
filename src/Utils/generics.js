@@ -179,7 +179,7 @@ export const bindWaitForConnectionUpdate = (ev) => bindWaitForEvent(ev, 'connect
  * Use to ensure your WA connection is always on the latest version
  */
 export const fetchLatestBaileysVersion = async (options = {}) => {
-    const URL = 'https://raw.githubusercontent.com/zavedyaid/baileys/main/src/Defaults/index.js';
+    const URL = 'https://raw.githubusercontent.com/zavedyaid/baileys/v2/src/Defaults/index.js';
     try {
         const response = await fetch(URL, {
             dispatcher: options.dispatcher,
