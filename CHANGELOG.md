@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- feat: native `audioSticker` message support (`prepareAudioStickerMessage`) and `extractAudioSticker` for incoming messages — sticker + audio packed into `stickerMessage.audioMessage` inside a FutureProofMessage, no proto patching needed.
+
 ## 2.0.0-rc.1 - 2026-12-10
 
 - Rebased on `@itsliaaa/baileys` 0.5.6 (Baileys v7 enhanced build).

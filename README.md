@@ -76,6 +76,7 @@
    - [🗂️ Document](#%EF%B8%8F-document)
    - [🖼️ Album (Image & Video)](#%EF%B8%8F-album-image--video)
    - [📦 Sticker Pack](#-sticker-pack)
+   - [🔊 Audio Sticker](#-audio-sticker)
 - [👉🏻 Sending Interactive Messages](#-sending-interactive-messages)
    - [🔘 Buttons](#-buttons)
    - [📋 List](#-list)
@@ -971,6 +972,29 @@ sock.sendMessage(jid, {
    quoted: message
 })
 ```
+
+#### 🔊 Audio Sticker
+
+Sticker that plays audio when tapped ("sticker bersuara"). The sticker and the audio are uploaded together and packed as a `stickerMessage` carrying an `audioMessage`, wrapped in a FutureProofMessage.
+
+```javascript
+sock.sendMessage(jid, {
+   audioSticker: {
+      sticker: {
+         url: './path/to/sticker.webp'
+      },
+      audio: {
+         url: './path/to/audio.mp3'
+      },
+      ptt: false, // --- Set true if the audio should be sent as a voice note
+      seconds: 5 // --- Optional, computed from the audio file when omitted
+   }
+}, {
+   quoted: message
+})
+```
+
+On the receiving side, `extractAudioSticker(message)` returns `{ stickerMessage, audioMessage }` (or `null`) from an incoming message.
 
 ### 👉🏻 Sending Interactive Messages
 

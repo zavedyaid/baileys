@@ -256,6 +256,35 @@ export const prepareWAMessageMedia = async (message, options) => {
     }
     return obj;
 };
+// audioSticker --- "stiker bersuara": stickerMessage dengan audioMessage di dalamnya, dibungkus FutureProofMessage.
+// Dipakai bot untuk .saudio / .s -audio tanpa patch proto manual.
+export const prepareAudioStickerMessage = async (audioSticker, options) => {
+    const { sticker, audio, audioMessage, isAnimated, mimetype, ptt, seconds, waveform, messageSecret, ...audioMeta } = audioSticker || {};
+    if (!sticker)
+        throw new HttpError('"sticker" is required for audioSticker', { statusCode: 400 });
+    if (!audio && !audioMessage)
+        throw new HttpError('"audio" (or a prepared "audioMessage") is required for audioSticker', { statusCode: 400 });
+    const [stickerPart, audioPart] = await Promise.all([
+        prepareWAMessageMedia({ sticker, isAnimated: isAnimated ?? true }, options),
+        audioMessage ? { audioMessage } : prepareWAMessageMedia({ audio, mimetype, ptt, seconds, waveform, ...audioMeta }, options)
+    ]);
+    const stickerMessage = stickerPart.stickerMessage;
+    if (!stickerMessage || !audioPart.audioMessage)
+        throw new HttpError('Invalid sticker/audio for audioSticker', { statusCode: 400 });
+    stickerMessage.audioMessage = audioPart.audioMessage;
+    return {
+        audioStickerMessage: { message: { stickerMessage } },
+        messageContextInfo: { messageSecret: messageSecret || randomBytes(32) }
+    };
+};
+// Baca balik audioSticker dari pesan masuk.
+export const extractAudioSticker = (message) => {
+    const content = normalizeMessageContent(message);
+    const stickerMessage = content?.stickerMessage;
+    if (!stickerMessage?.audioMessage)
+        return null;
+    return { stickerMessage, audioMessage: stickerMessage.audioMessage };
+};
 // Lia@Changes 31-01-26 --- Extract product message into a standalone function so it can also be reused as the header for interactive messages
 const prepareProductMessage = async (message, options) => {
     if (!message.businessOwnerJid) {
@@ -1012,6 +1041,9 @@ export const generateWAMessageContent = async (message, options) => {
     }
     else if (hasNonNullishProperty(message, 'stickers')) {
         m = await prepareStickerPackMessage(message, options);
+    }
+    else if (hasNonNullishProperty(message, 'audioSticker')) {
+        m = await prepareAudioStickerMessage(message.audioSticker, options);
     }
     else {
         m = await prepareWAMessageMedia(message, options);
